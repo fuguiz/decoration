@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>共和镇地暖 · 水流演示</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>共和镇地暖水流</h1>
+      <p>橙线是清水环，只在煤炉和板换之间转。蓝线是乙二醇：板换和水箱、空气能和水箱、水箱和各房间，三条都有回水。锅炉和空气能可以一起开。水泵按省电选：炉泵约 40 瓦、二次泵约 50 瓦，只在换热时转；地暖泵用变频，平时约 30 瓦。点房间可开关那一路。</p>
+    </div>
+    <label class="setpoint">
+      <span>热控温度</span>
+      <output id="set-out">30℃</output>
+      <input id="setpoint" type="range" min="20" max="50" value="30" step="1">
+    </label>
+  </header>
+
+  <div class="modes">
+    <div class="mode-set" role="group" aria-label="锅炉">
+      <span class="mode-name">锅炉</span>
+      <button type="button" data-boiler="off" class="is-on">停机</button>
+      <button type="button" data-boiler="burn">烧锅炉</button>
+      <button type="button" data-boiler="stop">关锅炉</button>
+      <button type="button" id="valve-fault">电动阀卡住</button>
+    </div>
+    <div class="mode-set" role="group" aria-label="空气能">
+      <span class="mode-name">空气能</span>
+      <button type="button" data-hp="on">开空气能</button>
+      <button type="button" data-hp="off" class="is-on">空气能停</button>
+    </div>
+  </div>
+  <p id="status" class="status" role="status"></p>
+
+  <div class="circuit-scroll">
+  <svg id="circuit" class="circuit" viewBox="0 0 1280 1080" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="完整供暖回路">
+    <defs>
+      <marker id="arr-w" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 1 L11 6 L0 11 Z" fill="#c2410c"/></marker>
+      <marker id="arr-g" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 1 L11 6 L0 11 Z" fill="#1d4ed8"/></marker>
+    </defs>
+
+    <text class="loop-title" x="24" y="28">回路一 · 清水</text>
+    <rect class="exp" x="36" y="40" width="92" height="28" rx="4"/>
+    <text class="cap" x="82" y="59" text-anchor="middle">开式膨胀箱</text>
+    <image href="img/boiler.svg" x="48" y="84" width="68" height="68"/>
+    <text class="cap" x="16" y="112">煤炉</text>
+    <text class="cap strong" id="temp" x="16" y="130">—</text>
+
+    <path class="pipe" data-kind="water" data-flow="water" d="M116 118 H150"/>
+    <image id="img-ball-s" href="img/ball-open.svg" x="150" y="96" width="44" height="44"/>
+    <text class="cap" id="txt-ball-s" x="172" y="156" text-anchor="middle">供水球阀</text>
+    <path class="pipe" data-kind="water" data-flow="water" d="M194 118 H206"/>
+    <path class="pipe" data-kind="water" data-flow="bypass" d="M206 118 V74 H266 V118"/>
+    <image id="img-manual" href="img/ball-shut.svg" x="218" y="56" width="36" height="36"/>
+    <text class="cap" id="txt-manual" x="236" y="50" text-anchor="middle">手动阀 关</text>
+    <rect id="manual-hit" class="hit" x="206" y="48" width="60" height="40" fill="transparent"/>
+    <path class="pipe" data-kind="water" data-flow="evalve" d="M206 118 H266"/>
+    <image id="img-evalve" href="img/evalve-open.svg" x="214" y="96" width="44" height="44"/>
+    <text class="cap" id="txt-evalve" x="236" y="152" text-anchor="middle">电动阀</text>
+    <text class="cap" id="txt-evalve-state" x="236" y="168" text-anchor="middle">常开</text>
+    <path class="pipe" data-kind="water" data-flow="water" d="M266 118 H310"/>
+    <rect id="thermo-box" class="thermo-box" x="392" y="34" width="78" height="26" rx="4"/>
+    <text class="cap" id="txt-thermo" x="431" y="52" text-anchor="middle">温控器</text>
+    <path class="signal" d="M431 60 V84 H258 V96"/>
+    <image id="img-pump-b" class="rotor" href="img/pump.svg" x="310" y="96" width="44" height="44"/>
+    <text class="cap" id="txt-pump-b" x="332" y="156" text-anchor="middle">炉泵</text>
+    <text class="cap watt" x="332" y="172" text-anchor="middle">约40瓦</text>
+    <path class="pipe" data-kind="water" data-flow="water" d="M354 118 H390"/>
+    <image id="img-check-b" href="img/check-open.svg" x="390" y="96" width="44" height="44"/>
+    <text class="cap" id="txt-check-b" x="412" y="156" text-anchor="middle">止逆阀</text>
+    <path class="pipe trunk" data-kind="water" data-flow="water" d="M434 118 H470"/>
+
+    <rect class="hx hx-a" x="470" y="78" width="60" height="150"/>
+    <rect class="hx hx-b" x="530" y="78" width="60" height="150"/>
+    <rect class="hx-frame" x="470" y="78" width="120" height="150" rx="8"/>
+    <text class="cap water" x="500" y="150" text-anchor="middle">一次</text>
+    <text class="cap water" x="500" y="168" text-anchor="middle">清水</text>
+    <text class="cap glycol" x="560" y="150" text-anchor="middle">二次</text>
+    <text class="cap glycol" x="560" y="168" text-anchor="middle">乙二醇</text>
+    <text class="cap" x="530" y="248" text-anchor="middle">板换</text>
+
+    <path class="pipe" data-kind="water" data-flow="water" d="M470 210 H294"/>
+    <image id="img-ball-r" href="img/ball-open.svg" x="250" y="188" width="44" height="44"/>
+    <text class="cap" id="txt-ball-r" x="272" y="248" text-anchor="middle">回水球阀</text>
+    <path class="pipe trunk" data-kind="water" data-flow="water" d="M250 210 H82 V152"/>
+    <path class="pipe" data-kind="water" data-flow="water" d="M82 84 V68"/>
+    <text class="cap water" x="96" y="178">回水</text>
+
+    <text class="loop-title" x="620" y="28">回路二 · 乙二醇到水箱</text>
+    <path class="pipe" data-kind="glycol" data-flow="hx" d="M590 108 H620"/>
+    <image id="img-pump-s" class="rotor" href="img/pump.svg" x="620" y="86" width="44" height="44"/>
+    <text class="cap" id="txt-pump-s" x="642" y="146" text-anchor="middle">二次泵</text>
+    <text class="cap watt" x="642" y="162" text-anchor="middle">约50瓦</text>
+    <path class="pipe" data-kind="glycol" data-flow="hx" d="M664 108 H700"/>
+    <image id="img-check-h" href="img/check-open.svg" x="700" y="86" width="44" height="44"/>
+    <text class="cap" id="txt-check-h" x="722" y="146" text-anchor="middle">止逆阀</text>
+    <path class="pipe trunk" data-kind="glycol" data-flow="hx" d="M744 108 H870 V60"/>
+
+    <rect class="tank" x="800" y="60" width="150" height="190" rx="10"/>
+    <text class="cap glycol strong" x="875" y="145" text-anchor="middle">缓冲水箱</text>
+    <text class="cap glycol" x="875" y="166" text-anchor="middle">乙二醇</text>
+
+    <path class="pipe" data-kind="glycol" data-flow="hx" d="M800 190 H590 V198"/>
+    <text class="cap glycol" x="680" y="174">回板换</text>
+
+    <path class="pipe" data-kind="glycol" data-flow="hp" d="M1020 100 H1004"/>
+    <image id="img-check-a" href="img/check-open.svg" x="960" y="78" width="44" height="44" transform="translate(1964 0) scale(-1 1)"/>
+    <text class="cap" id="txt-check-a" x="982" y="140" text-anchor="middle">止逆阀</text>
+    <path class="pipe" data-kind="glycol" data-flow="hp" d="M960 100 H950"/>
+    <image id="img-ashp" href="img/ashp.svg" x="1020" y="70" width="120" height="72"/>
+    <text class="cap" id="txt-ashp" x="1080" y="164" text-anchor="middle">空气能 停</text>
+    <text class="cap watt" x="1080" y="180" text-anchor="middle">机内泵不另买</text>
+    <path class="pipe trunk" data-kind="glycol" data-flow="hp" d="M950 210 H1140 V142"/>
+    <text class="cap glycol" x="1048" y="228">回室外机</text>
+
+    <text class="loop-title" x="24" y="300">回路三 · 水箱到各地暖，再回到水箱</text>
+    <path class="pipe" data-kind="glycol" data-flow="floor" d="M875 250 V360 H820"/>
+    <image id="img-pump-f" class="rotor" href="img/pump.svg" x="776" y="338" width="44" height="44"/>
+    <text class="cap" id="txt-pump-f" x="798" y="400" text-anchor="middle">地暖泵</text>
+    <text class="cap watt" x="798" y="416" text-anchor="middle">变频 约30瓦</text>
+    <path class="pipe" data-kind="glycol" data-flow="floor" d="M776 360 H710"/>
+    <rect class="mix" x="600" y="342" width="110" height="36" rx="6"/>
+    <text class="cap" x="655" y="364" text-anchor="middle">混水 ≤45℃</text>
+    <path class="pipe" data-kind="glycol" data-flow="floor" d="M600 360 H40 V1020"/>
+    <path class="pipe" data-kind="glycol" data-flow="floor" d="M40 480 H1160"/>
+    <text class="cap glycol" x="180" y="466">供水干管</text>
+    <text class="cap glycol" x="48" y="430">旁通</text>
+
+    <g class="room" data-room="n1" tabindex="0">
+      <rect class="room-hit" x="56" y="512" width="208" height="160" rx="6"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="n1" d="M90 560 H230 V600 H90 V640 H230"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="n1" d="M160 480 V512"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="n1" d="M250 672 V692"/>
+      <image class="zv" id="zv-n1" href="img/ball-open.svg" x="138" y="500" width="36" height="36"/>
+      <text class="cap" x="70" y="536">北卧 3.4m</text>
+    </g>
+    <g class="room" data-room="kit" tabindex="0">
+      <rect class="room-hit" x="272" y="512" width="212" height="160" rx="6"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="kit" d="M300 560 H450 V600 H300 V640 H450"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="kit" d="M370 480 V512"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="kit" d="M470 672 V692"/>
+      <image class="zv" id="zv-kit" href="img/ball-shut.svg" x="352" y="500" width="36" height="36"/>
+      <text class="cap" x="286" y="536">厨房 3.6m</text>
+    </g>
+    <g class="room" data-room="n2" tabindex="0">
+      <rect class="room-hit" x="492" y="512" width="156" height="160" rx="6"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="n2" d="M520 560 H620 V600 H520 V640 H620"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="n2" d="M570 480 V512"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="n2" d="M630 672 V692"/>
+      <image class="zv" id="zv-n2" href="img/ball-shut.svg" x="552" y="500" width="36" height="36"/>
+      <text class="cap" x="506" y="536">北卧 2.6m</text>
+    </g>
+    <g class="room" data-room="n3" tabindex="0">
+      <rect class="room-hit" x="656" y="512" width="504" height="160" rx="6"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="n3" d="M700 570 H1100 V610 H700 V650 H1100"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="n3" d="M900 480 V512"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="n3" d="M1140 672 V692"/>
+      <image class="zv" id="zv-n3" href="img/ball-open.svg" x="882" y="500" width="36" height="36"/>
+      <text class="cap" x="670" y="536">北卧 约 8.4m</text>
+    </g>
+
+    <path class="pipe" data-kind="glycol" data-flow="floor" d="M56 692 H1220"/>
+    <text class="cap" x="500" y="686">北侧回水</text>
+    <text class="cap" x="600" y="730">走廊 · 分水器在这里分到各房间</text>
+
+    <path class="pipe" data-kind="glycol" data-flow="floor" d="M40 760 H1172"/>
+    <text class="cap glycol" x="400" y="744">南侧供水</text>
+
+    <g class="room" data-room="bath" tabindex="0">
+      <rect class="room-hit" x="56" y="790" width="220" height="90" rx="6"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="bath" d="M80 820 H240"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="bath" d="M166 760 V790"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="bath" d="M240 850 H280 V1000"/>
+      <image class="zv" id="zv-bath" href="img/ball-shut.svg" x="148" y="768" width="32" height="32"/>
+      <text class="cap" x="70" y="808">卫生间 1.9m</text>
+    </g>
+    <g class="room" data-room="wc" tabindex="0">
+      <rect class="room-hit" x="56" y="888" width="220" height="90" rx="6"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="wc" d="M80 930 H240"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="wc" d="M48 760 V912 H80"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="wc" d="M160 978 V1000"/>
+      <image class="zv" id="zv-wc" href="img/ball-shut.svg" x="64" y="896" width="32" height="32"/>
+      <text class="cap" x="108" y="916">次卫 1.9m</text>
+    </g>
+    <g class="room" data-room="hall" tabindex="0">
+      <rect class="room-hit" x="284" y="790" width="310" height="188" rx="6"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="hall" d="M320 840 H560 V900 H320 V960 H560"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="hall" d="M440 760 V790"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="hall" d="M570 978 V1000"/>
+      <image class="zv" id="zv-hall" href="img/ball-open.svg" x="422" y="768" width="36" height="36"/>
+      <text class="cap" x="298" y="830">堂屋 5.1m</text>
+    </g>
+    <rect class="pass" x="602" y="790" width="58" height="188" rx="6"/>
+    <text class="cap" x="631" y="890" text-anchor="middle">过道</text>
+    <text class="cap" x="631" y="908" text-anchor="middle">1.0m</text>
+    <g class="room" data-room="sbed" tabindex="0">
+      <rect class="room-hit" x="668" y="790" width="492" height="90" rx="6"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="sbed" d="M700 830 H1100"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="sbed" d="M820 760 V790"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="sbed" d="M1100 830 H1196 V1000"/>
+      <image class="zv" id="zv-sbed" href="img/ball-open.svg" x="802" y="768" width="32" height="32"/>
+      <text class="cap" x="682" y="816">南卧</text>
+    </g>
+    <g class="room" data-room="dine" tabindex="0">
+      <rect class="room-hit" x="668" y="888" width="492" height="90" rx="6"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="dine" d="M700 930 H1100"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="dine" d="M1172 760 V910 H1000"/>
+      <path class="pipe roompipe" data-kind="glycol" data-room="dine" d="M1000 978 V1000"/>
+      <image class="zv" id="zv-dine" href="img/ball-open.svg" x="1104" y="894" width="32" height="32"/>
+      <text class="cap" x="682" y="912">餐厅</text>
+    </g>
+
+    <path class="pipe trunk" data-kind="glycol" data-flow="floor" d="M56 1000 H1220 V270 H920 V246"/>
+    <text class="cap glycol" x="640" y="984">回水干管，沿右边回到水箱底部</text>
+  </svg>
+  </div>
+
+  <p class="plan-note">总宽 18m。上排 3.4、3.6、2.6 米是图上的分段，右上卧用总宽扣掉这三段，约 8.4m。下排两间卫生间各 1.9m，堂屋 5.1m，过道 1.0m，南侧其余约 8.1m。点房间开关这一路，管子里仍是满的乙二醇。</p>
+
+  <script src="main.js"></script>
+</body>
+</html>

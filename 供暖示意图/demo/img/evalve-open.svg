@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+  <rect x="22" y="4" width="36" height="22" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+  <text x="40" y="20" text-anchor="middle" font-size="13" fill="#15803d" font-family="Microsoft YaHei, sans-serif">电</text>
+  <rect x="6" y="36" width="16" height="16" rx="2" fill="#64748b"/>
+  <rect x="58" y="36" width="16" height="16" rx="2" fill="#64748b"/>
+  <circle cx="40" cy="44" r="16" fill="#ecfdf5" stroke="#15803d" stroke-width="3"/>
+  <rect x="24" y="40" width="32" height="8" rx="2" fill="#0f172a"/>
+</svg>
