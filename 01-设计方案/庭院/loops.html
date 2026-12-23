@@ -1,0 +1,151 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>平川庭院 · 地暖回路试算</title>
+<style>body{max-width:1040px;margin:36px auto;padding:0 16px;background:#f5f4ef;color:#253f39;font:15px/1.75 "Microsoft YaHei",sans-serif}h1{font-size:26px}h2{font-size:18px}table{border-collapse:collapse;background:white;width:100%;text-align:center}td,th{padding:6px;border-bottom:1px solid #ecece4;white-space:nowrap}th{background:#28574e;color:white}input{width:65px;text-align:center;border:1px solid #cbd9d5;border-radius:5px;padding:6px}strong,a{color:#146052}button{padding:8px 16px;cursor:pointer}section{overflow:auto}b{color:#a34d29}.ok{color:#006c55}article{padding:16px;background:#e4ece6} @media print{button{display:none}body{margin:0}}</style>
+<a href="index.html#heat">← 庭院水路</a>　<a href="#pump">循环泵试算 ↓</a>　<a href="#fill">防冻液用量 ↓</a>　<a href="#buffer">水箱对比 ↓</a><h1>地暖回路试算 · 东西侧房等面积</h1>
+<p>每路估长 ≈ 本路分摊净面积 × 铺设比例 ÷ 管间距（米）＋ 从分集水器到铺设区的往返引管。主管另计。下表均可修改，刷新恢复原值。调整仅用于试算，不改三维模型。</p>
+<article id="summary"></article><h2>每路用管量　<button onclick="location.reload()">重置试算</button></h2>
+<section><table><thead><tr><th>回路</th><th>区域</th><th>分摊 m²</th><th>铺设 %</th><th>间距 mm</th><th>引管合计 m</th><th>盘管 m</th><th>总长 m</th></tr></thead><tbody></tbody></table></section>
+<p>绿色仅表示落在 40～50 米目标区间。未扣实测柜体、洁具和禁铺区，未展开弯头及立管。各路面积按房间净面积均分，铺设比例和引管均为试算假设。实际管距须由热负荷、地面材料及供水温度确定。不要为凑长度加密或放宽。</p>
+<h2>两间侧房各铺一路会怎样？</h2>
+<p>每间按 4.9 × 3.3 m，覆盖 85%，单路引管往返假设 5 m。间距 150、180、200 mm 时分别约 96.6、81.4、73.7 m。单路能否供暖要复核压降与散热量。</p>
+<h2>主管单程水平长度 · 按模型中心线</h2>
+<p>东侧储物室水箱假设点 → 沿厨房向北 → 沿北廊向西到 T，约 14.2 m。西侧假设点 → 穿西廊向北 → 沿北廊向东到 T，约 15.1 m。西廊须另做管道防冻评估。两种方案二选一。起点均指地暖二次侧，未计屋顶机组至水箱的管道。</p>
+<p>T 为供、回水各自的分支，供回互不连通。T 到 A、B 各为 5.14＋0.555 ≈ 5.7 m。东侧方案至两组各约 19.9 m，西侧约 20.8 m。共用段只铺一对管。若就近分支可节省绕行，需按各组设计流量配置平衡阀并实测调试。未计算管件、流量、泵扬程和防冻液黏度影响。</p>
+<a href="https://gf.cabr-fire.com/article-63831.htm">参考《辐射供暖供冷技术规程》3.5 水系统设计</a>
+<script>
+const tbody=document.querySelector('tbody')
+let count={A:0,B:0}
+function zone(group,title,area,ratio,pitch,leads){
+ for(const lead of leads){
+ const tr=tbody.insertRow()
+ tr.insertCell().textContent=group+(++count[group])
+ tr.insertCell().textContent=title
+ for(const v of [+(area/leads.length).toFixed(3),ratio,pitch,lead])tr.insertCell().innerHTML='<input type="number" min="0" step="any" value="'+v+'">'
+ tr.insertCell();tr.insertCell()
+ }
+}
+zone('A','西正房',16.17,85,180,[5,9])
+zone('A','中正房',24.42,85,200,[6,10,14])
+zone('A','北廊西、中',16.426,85,180,[5,9])
+zone('A','卫生间',7.41,65,200,[24])
+zone('B','东正房',16.17,85,180,[4,6])
+zone('B','北廊东',8.213,85,180,[5])
+zone('B','东廊',13.12,85,150,[7,12])
+zone('B','厨房',21.12,72,200,[5,11])
+function update(){
+ let lens=[]
+ for(const row of tbody.rows){
+ const [a,p,s,l]=Array.from(row.querySelectorAll('input'),i=>i.valueAsNumber)
+ if(!(a>0&&p>0&&p<=100&&s>0&&l>=0)){row.cells[6].textContent=row.cells[7].textContent='检查输入';continue}
+ const coil=a*p*10/s,len=coil+l
+ lens.push(len)
+ row.cells[6].textContent=coil.toFixed(1)
+ row.cells[7].innerHTML='<b class="'+(len>=40&&len<=50?'ok':'')+'">'+len.toFixed(1)+'</b>'
+ }
+ document.querySelector('#summary').textContent=lens.length===15?'15 路 · 最短 '+Math.min(...lens).toFixed(1)+' m · 最长 '+Math.max(...lens).toFixed(1)+' m · 目标内 '+lens.filter(n=>n>=40&&n<=50).length+' 路 · 合计约 '+Math.round(lens.reduce((a,b)=>a+b))+' m（不含主管，非采购量）':'请检查输入值'
+}
+tbody.oninput=update;update()
+</script>
+<h2 id="pump">地暖循环泵 · 水箱至 A、B 组</h2>
+<article><strong>一台支持乙二醇的可调压差变频循环泵，装在两组分支前的公共地暖回路。</strong> 仅计算水箱后地暖侧，空气能自带泵、煤炉泵、板换二次泵另算。默认热负荷仅作情景试算，不能代替逐房热负荷计算。</article>
+<p id="inputs" style="display:flex;flex-wrap:wrap;gap:12px"></p>
+<article id="point"></article>
+<section><table><thead><tr><th>负荷情景</th><th>流量 m³/h</th><th>估算扬程 m</th><th>平均每路 L/min</th><th>水力功率 W</th></tr></thead><tbody id="scenarios"></tbody></table></section>
+<p>默认 12 kW 时可拿 2.3 m³/h、约 5 m 扬程询价，含少量余量。请厂家在同一工况点校核乙二醇修正后的泵曲线、输入功率和低温启动条件。铭牌最大扬程不能直接代入。若总负荷、实际内径或阀件变化，以上方重算结果复核。</p>
+<details open><summary>计算依据和限制</summary>
+<p>按 −25℃ 暖通乙二醇预混液估算。仅以约 40% 体积分数作为物性近似，不作配方。在 40℃ 下按 <a href="https://users.obs.carnegiescience.edu/crane/pfs/man/Misc/Dowtherm-SR-1.pdf#page=2">DOWTHERM SR-1 物性表</a>取值，密度约 1051.85 kg/m³，比热 3.537 kJ/(kg·K)，动力黏度 1.7731 mPa·s。实际以产品数据为准。总流量 = 3600 × 负荷 ÷（密度 × 比热 × 温差）。</p>
+<p>按 15 路等流量粗估。共用段取总流量，A 组取 8/15，B 组取 7/15。两支单程各 5.7 m。沿程损失用 Darcy–Weisbach 式，光滑管摩阻系数用层流 64/Re 或 Blasius 近似，过渡区误差较大。取 A、B 两条路径较大值，各自只加本组最长一路，末端长度已含往返，闭式系统不叠加楼高。西侧起点请将共用段改成 15.1 m。</p>
+<p>附加压降为混水阀、过滤器、分集水器、平衡阀、弯头等在该工况下的合计假设值，情景比较中固定，未取得阀件曲线。实选需按每路热负荷分配流量、重算最不利路径、复核混水接法及少数回路开启时压差。水力功率不等于耗电功率。<a href="https://www.caleffi.com/sites/default/files/media/external-file/Idronics_19_NA_Proven%20hydronic%20distribution%20systems.pdf#page=30">并联系统选泵参考</a></p></details>
+<script>
+const inputs=document.querySelector('#inputs')
+;['热负荷 kW','供回温差 K','共用管内径 mm','支管内径 mm','盘管内径 mm','附加压降 kPa','共用段单程 m'].forEach((t,i)=>{
+ const el=document.createElement('label')
+ el.innerHTML=t+' <input type="number" step="any" min="0" value="'+[12,5,32,25,12,20,14.2][i]+'">'
+ inputs.append(el)
+})
+function pump(kw,dt=5,main=32,branch=25,pipe=12,extra=20,lens,trunk=14.2){
+ const rho=1051.85,q=3600*kw/(rho*3.537*dt)
+ function loss(flow,mm,L){
+ const d=mm/1000,v=flow/900/Math.PI/d**2,re=rho*v*d/.0017731
+ const f=re<2300?64/re:.3164/re**.25
+ return f*L/d*v*v/19.62
+ }
+ const paths=[8,7].map((n,i)=>[loss(q*n/15,branch,11.4),loss(q/15,pipe,Math.max(...(i?lens.slice(8):lens.slice(0,8))))])
+ const critical=paths.reduce((a,b)=>a[0]+a[1]>b[0]+b[1]?a:b)
+ const parts=[loss(q,main,2*trunk),...critical,extra*1000/(rho*9.81)]
+ const h=parts.reduce((a,b)=>a+b)
+ return {q,h,parts,watts:q*h*rho*9.81/3600}
+}
+function calculatePump(){
+ const [load,dt,m,b,p,e,t]=Array.from(inputs.querySelectorAll('input'),i=>i.valueAsNumber)
+ const lens=Array.from(tbody.rows,row=>Number(row.cells[7].textContent))
+ const out=document.querySelector('#point'),table=document.querySelector('#scenarios')
+ table.innerHTML=''
+ if(![load,dt,m,b,p,t,...lens].every(x=>x>0)||!(e>=0)){out.textContent='请检查输入';return}
+ for(const kw of new Set([load,10,12,15])){
+ const {q,h,parts,watts}=pump(kw,dt,m,b,p,e,lens,t)
+ const row=table.insertRow()
+ for(const val of [kw+' kW',q.toFixed(2),h.toFixed(2),(q/0.9).toFixed(2),watts.toFixed(1)])row.insertCell().textContent=val
+ if(kw===load){
+ row.style.background='#d6e7df'
+ out.innerHTML='<strong>试算工况　'+q.toFixed(2)+' m³/h　×　'+h.toFixed(2)+' m</strong><br>共用管、分支管、末端单路、附加损失分别为 '+parts.map(x=>x.toFixed(2)+' m').join(' ＋ ')
+ }
+ }
+}
+inputs.oninput=calculatePump;tbody.addEventListener('input',calculatePump);calculatePump()
+</script>
+<h2 id="fill">−25℃ 暖通预混液用量 · 全部 15 路灌满</h2>
+<article id="fillResult"></article>
+<p>沿用上方回路长度、三种管道内径及共用段单程。东侧默认 14.2 m，西侧改为 15.1 m。盘管已经包含往返引管，分支为 A、B 两组各 5.7 m 单程。仅计乙二醇侧，煤炉至板换清水侧不计。</p>
+<section><table><thead><tr><th>部位</th><th>内径 mm</th><th>总管长 m</th><th>容积 L</th></tr></thead><tbody id="volRows"></tbody></table></section>
+<h3>补充参数</h3><p>屋顶与板换接管包含供回两根、水平及竖向段。接管及设备存液量为预算示例，请按现场及铭牌替换。</p>
+<div id="fillFields" style="display:flex;flex-wrap:wrap;gap:14px"></div>
+<p>圆管容积（升）＝ π × 内径（毫米）² × 总长（米）÷ 4000。设备栏合计外机水侧、板换乙二醇侧、分集水器、泵阀及膨胀罐冷态实际存液，不加膨胀罐全部标称容积。预留量单独存放。试算按系统排空后计算。</p>
+<p>选用主机厂家认可、标称冰点不高于 −25℃ 的暖通乙二醇预混液，核对冰点与低温泵送条件。按成品原液使用，不另加水。残余试压水会稀释预混液，排气并循环均匀后按产品说明复测。若按公斤销售，请按厂家灌装温度下的密度换算。</p>
+<script>
+const fields=document.querySelector('#fillFields')
+;['水箱实际容积 L','屋顶供回总长 m','屋顶管内径 mm','板换供回总长 m','板换管内径 mm','设备存液 L','备用 %','每桶净容量 L'].forEach((name,i)=>{
+ const el=document.createElement('label')
+ el.innerHTML=name+' <input type="number" min="0" step="any" value="'+[300,16,32,6,25,15,10,20][i]+'">'
+ fields.append(el)
+})
+function fillEstimate(){
+ const vals=el=>Array.from(el.querySelectorAll('input'),i=>i.valueAsNumber)
+ const [tank,h,hd,b,bd,e,res,c]=vals(fields)
+ const [,,main,branch,pipe,,t]=vals(inputs)
+ const lengths=Array.from(tbody.rows,r=>Number(r.cells[7].textContent))
+ const tab=document.querySelector('#volRows'),out=document.querySelector('#fillResult')
+ tab.innerHTML=''
+ if(![main,branch,pipe,t,hd,bd,...lengths].every(n=>n>0)||![tank,h,b,e,res,c].every(n=>n>=0)||!(c>0)){out.textContent='请检查输入';return}
+ let sum=0
+ function add(name,d,l,qty=Math.PI*d*d*l/4000){
+  const row=tab.insertRow()
+  for(const v of [name,d||'—',d?l.toFixed(1):'—',qty.toFixed(2)])row.insertCell().textContent=v
+  sum+=qty
+ }
+ add('地暖含引管',pipe,lengths.reduce((a,b)=>a+b))
+ add('共用供回管',main,2*t)
+ add('A、B 两组供回管',branch,4*5.7)
+ add('缓冲水箱',0,0,tank)
+ const subtotal=sum
+ add('屋顶机接管（估）',hd,h)
+ add('板换接管（估）',bd,b)
+ add('设备存液（估）',0,0,e)
+ out.innerHTML='<strong>预计灌装 '+sum.toFixed(1)+' L　·　含备用共准备 '+(sum*(1+res/100)).toFixed(1)+' L 预混液</strong><br>地暖管网及水箱 '+subtotal.toFixed(1)+' L，额外接管与设备 '+(sum-subtotal).toFixed(1)+' L。按每桶 '+c+' L 向上取整，共 '+Math.ceil(sum*(1+res/100)/c)+' 桶。'
+}
+for(const el of [fields,inputs,tbody])el.addEventListener('input',fillEstimate)
+fillEstimate()
+</script>
+<h2 id="buffer">200 L 和 300 L 缓冲时间对比</h2>
+<p>仅按水箱全部有效、−25℃ 预混液参考物性、40℃ 估算，不计可能被阀门隔离的管网容量。净余热 = 热泵最低制热量 − 同时运行的最小末端负荷。水箱启停温差与地暖供回温差是两个参数。以下为示例，按厂家控制逻辑修改。</p>
+<div id="buff"><label>净余热 kW <input type="number" value="6" min="0" step="any"></label>　<label>水箱启停温差 ℃ <input type="number" value="5" min="0" step="any"></label>　<label>目标连续运行 min <input type="number" value="10" min="0" step="any"></label></div>
+<article id="compare"></article><p>储热量 kWh ≈ 容量 L × 1.05185 × 3.537 × 温差 ÷ 3600。仅用于热泵防频繁启停初筛，另核实厂家最低有效水量、流量和化霜要求。煤炉余热安全另行设计。<a href="https://www.caleffi.com/sites/default/files/media/file/Idronics_i37_website.pdf#page=39">缓冲容量计算依据</a></p>
+<script>
+const buff=document.querySelector('#buff')
+buff.oninput=()=>{
+ const [q,dt,t]=Array.from(buff.querySelectorAll('input'),i=>i.valueAsNumber)
+ const k=1.05185*3.537*dt/60/q
+ document.querySelector('#compare').textContent=q>0&&dt>0&&t>0?'200 L 可缓冲 '+(200*k).toFixed(1)+' 分钟，300 L 可缓冲 '+(300*k).toFixed(1)+' 分钟。目标所需有效容量约 '+Math.ceil(t/k)+' L。':'请填入正数。没有净余热时，不按此式确定容量。'
+}
+buff.oninput()
+</script>
+</html>
