@@ -1,0 +1,133 @@
+<!doctype html><html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<title>共和庭院 · 现场看图</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#193f39;font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:820px;margin:auto;padding:18px 16px calc(28px + env(safe-area-inset-bottom))}
+header,section,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:5px 0 16px}h1{font-size:23px;letter-spacing:.05em;margin:0}small{color:#687770;font-size:12px}
+button,a{touch-action:manipulation;cursor:pointer;font:inherit;color:inherit;border:0;text-decoration:none;background:none;padding:0;-webkit-tap-highlight-color:transparent}
+#hero{position:relative;display:block;width:100%;overflow:hidden;border-radius:16px;text-align:left;background:#ece4ce}
+#hero img{display:block;width:100%;height:clamp(158px,44vw,255px);object-fit:cover;transform:scale(1.14);transform-origin:50% 50%}
+#hero div{position:relative;display:flex;align-items:center;justify-content:space-between;background:#194a41;color:white;font-weight:600;padding:13px 16px}
+#hero span{color:#e9dac0;font-size:13px;font-weight:400}
+nav{display:flex;overflow:auto;gap:6px;margin:12px -16px 0;padding:9px 16px;background:#f6f5ef;position:sticky;top:0;z-index:2;scrollbar-width:none}
+@media(max-width:610px) and (orientation:portrait){nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:7px 16px;position:static}nav button{padding:9px 2px}nav button:last-child{grid-column:span 2}section{padding-top:5px}}nav::-webkit-scrollbar{display:none}nav button{white-space:nowrap;padding:9px 14px;background:white;border-radius:24px;font-size:14px}
+nav button.sel{background:#194a41;color:white}
+section{padding:14px 0 12px}h2{font-size:19px;margin:0}
+#launch{font-size:14px;color:#985424;padding:8px 0}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(155px,44%),1fr));gap:13px 10px}
+.tile{background:white;border-radius:11px;overflow:hidden;box-shadow:0 1px 4px #163d3212;text-align:left}
+.tile img{display:block;width:100%;aspect-ratio:1.55;object-fit:contain;background:#f1ede3}
+.tile div{padding:10px 11px;font-weight:550;font-size:14px}
+p{font-size:13px;color:#65726a;margin:20px 0}
+#layer{display:none;position:fixed;inset:0;z-index:5;background:#152421;color:white;flex-direction:column;overscroll-behavior:contain}
+#layer.open{display:flex}#layer button{min-height:44px;padding:0 10px;white-space:nowrap}
+#layer .row{padding:env(safe-area-inset-top) 5px 0;min-height:46px}
+#layer strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+footer{padding:4px 6px calc(4px + env(safe-area-inset-bottom));gap:0}
+#stage{position:relative;flex:1;overflow:hidden;touch-action:none;min-height:0}
+#stage img{width:100%;height:100%;position:absolute;object-fit:contain;transform-origin:center;-webkit-user-select:none;user-select:none}
+iframe{border:none;width:100%;background:white;flex:1;min-height:0}
+[hidden]{display:none!important}
+@media(orientation:landscape) and (max-height:520px){#layer .row{min-height:35px}#layer button{min-height:34px}footer{padding:0 5px}}
+</style>
+<main>
+<header><h1>共和庭院</h1><small>施工沟通版 · 非施工图</small></header>
+<button id="hero"><img src="__COVER__" alt="庭院鸟瞰"><div>打开三维庭院 <span>旋转 · 缩放　↗</span></div></button>
+<nav aria-label="图纸分类"></nav>
+<section><h2></h2><button id="launch"></button></section>
+<div id="grid"></div>
+<p>点图后双指缩放，放大后拖动查看。横屏可看大图。所有尺寸与水电预留均需现场复核。</p>
+<noscript>请在浏览器中打开网页链接，文件预览无法运行交互功能。</noscript>
+</main>
+<div id="layer"><div class="row"><button id="back">‹ 图册</button><strong></strong><button id="reset">复位</button></div>
+<div id="stage"><img id="pic" alt="" draggable="false"></div>
+<footer><button id="prev">上一张</button><button id="less">－</button><span id="count"></span><button id="more">＋</button><button id="next">下一张</button></footer>
+</div>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const {groups,assets,embedded}=JSON.parse(document.getElementById('data').textContent)
+const $=s=>document.querySelector(s),nav=$('nav'),layer=$('#layer'),stage=$('#stage'),pic=$('#pic')
+let category=0,index=0,frame,scale=1,x=0,y=0,start=null,moved=false
+const imageURL=n=>assets[n]||'images/'+encodeURIComponent(n)+'.png'
+const select=(i,top)=>{
+ category=i
+ const [group,action,route,images]=groups[i]
+ Array.from(nav.children).forEach((el,j)=>el.className=i===j?'sel':'')
+ $('h2').textContent=group+' · '+images.length+' 张'
+ $('#launch').textContent=action+' ↗'
+ $('#launch').onclick=()=>openLayer(route)
+ $('#grid').textContent=''
+ images.forEach((name,j)=>{
+  const tile=document.createElement('button'),img=new Image(),label=document.createElement('div')
+  tile.className='tile';img.loading='lazy';img.alt=name;img.src=imageURL(name)
+  label.textContent=name.replace(/^(硬装|开关插座|卫生间|智能灯控)-/,'').replace(/^预览$/,'三维鸟瞰')
+  tile.append(img,label);tile.onclick=()=>openLayer('',j);$('#grid').append(tile)
+ })
+ if(top){window.scrollTo(0,0);nav.scrollLeft=nav.children[i].offsetLeft-nav.clientWidth/2}
+}
+groups.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>select(i,true);nav.append(b)})
+function transform(){
+ const w=stage.clientWidth,h=stage.clientHeight
+ const fit=Math.min(w/(pic.naturalWidth||w),h/(pic.naturalHeight||h))
+ const maxX=Math.max(0,((pic.naturalWidth||w)*fit*scale-w)/2),maxY=Math.max(0,((pic.naturalHeight||h)*fit*scale-h)/2)
+ x=Math.max(-maxX,Math.min(maxX,x));y=Math.max(-maxY,Math.min(maxY,y))
+ pic.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')'
+}
+function zoom(v,cx=0,cy=0){
+ const k=Math.min(7,Math.max(1,v))
+ x=cx+(x-cx)*k/scale;y=cy+(y-cy)*k/scale;scale=k;transform()
+}
+function photo(j){
+ const a=groups[category][3];index=(j+a.length)%a.length
+ $('#layer strong').textContent=a[index];$('#count').textContent=(index+1)+' / '+a.length
+ pic.src=imageURL(a[index]);pic.alt=a[index];zoom(1)
+}
+function openLayer(path,j){
+ if(!layer.classList.contains('open'))location.hash='view'
+ layer.className='open';document.body.style.overflow='hidden'
+ stage.hidden=$('footer').hidden=$('#reset').hidden=!!path
+ if(path){
+  $('#layer strong').textContent='互动看图';$('#back').textContent='‹ 首页'
+  const tip=$('#reset');tip.hidden=false;tip.textContent='返回图纸';tip.onclick=closeView
+  frame=document.createElement('iframe');frame.title='庭院互动图';layer.append(frame)
+  if(embedded){window.initialPage=path;frame.srcdoc=embedded}
+  else frame.src='viewer.html#'+path
+ }else{$('#back').textContent='‹ 图册';$('#reset').textContent='复位';$('#reset').onclick=()=>zoom(1);photo(j)}
+}
+function hide(){
+ layer.className='';document.body.style.overflow=''
+ if(frame){frame.remove();frame=null}
+ pic.removeAttribute('src')
+}
+function closeView(){hide();if(location.hash==='#view')location.replace('#home')}
+window.addEventListener('hashchange',()=>{if(location.hash!=='#view')hide()})
+$('#hero').onclick=()=>openLayer('index.html')
+$('#back').onclick=()=>{if(frame)select(0,true);closeView()}
+$('#prev').onclick=()=>photo(index-1);$('#next').onclick=()=>photo(index+1)
+$('#less').onclick=()=>zoom(scale/1.6);$('#more').onclick=()=>zoom(scale*1.6)
+function touch(t){
+ const a=t[0],b=t[1]||a
+ return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
+}
+stage.ontouchstart=e=>{start=touch(e.touches);moved=false}
+stage.addEventListener('touchmove',e=>{
+ e.preventDefault();if(!start)return
+ const p=touch(e.touches),r=stage.getBoundingClientRect()
+ if(start.d&&p.d){zoom(scale*p.d/start.d,p.x-r.left-r.width/2,p.y-r.top-r.height/2);moved=true}
+ if(scale>1){x+=p.x-start.x;y+=p.y-start.y;transform();moved=true}
+ if(moved)start=p
+},{passive:false})
+stage.ontouchend=e=>{
+ if(e.touches.length){start=touch(e.touches);moved=true;return}
+ if(start&&!moved){const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y
+ if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy))photo(index+(dx<0?1:-1))}
+ start=null
+}
+stage.ondblclick=()=>zoom(scale>1?1:2.5)
+window.onresize=()=>{if(!stage.hidden&&layer.classList.contains('open'))transform()}
+window.onkeydown=e=>{if(e.key==='Escape')closeView()}
+select(0)
+</script></html>
