@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>共和庭院 · 全院灯控</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101d24;color:#e6eee9;font:14px/1.5 "Microsoft YaHei",sans-serif}
+header,.tools,.line,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding:13px 2vw;border-bottom:1px solid #34434b}h1{font-size:20px;margin:0 auto 0 0}button,select,a{font:inherit;cursor:pointer;color:inherit;border:1px solid #435560;background:#20323d;border-radius:7px;padding:7px 11px;text-decoration:none}
+button:hover,a:hover{border-color:#efc77c}button.on,.gold{color:#382806;background:#ffdb92;border-color:#ffdb92}
+main{display:grid;grid-template-columns:minmax(0,1fr) 368px;height:calc(100dvh - 66px);min-height:650px}
+article{padding:15px;display:flex;flex-direction:column;gap:12px;min-width:0}#plan{position:relative;flex:1;min-height:320px;overflow:hidden;border-radius:10px;background:#172834;border:1px solid #36434a}
+canvas,svg{position:absolute;inset:0}#shade,svg{pointer-events:none;width:100%;height:100%}
+aside{display:flex;flex-direction:column;min-height:0;background:#15262f;border-left:1px solid #354750}#info{background:#213b43;padding:16px}#info b{font-size:17px}
+small,footer{font-size:12px;color:#b2c9cb}p{margin:6px 0}#list{overflow:auto;padding:0 12px 16px;flex:1}#list section{padding:12px 0;border-bottom:1px solid #354957}
+.line{justify-content:space-between;margin-bottom:8px}.line button{border:0;background:none;padding:0;color:#fff}.key{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;margin:5px 0;padding:8px;font-size:13px}
+.focused{box-shadow:inset 3px 0 #ebc782;padding-left:10px!important}
+#plan .panel{position:absolute;transform:translate(-50%,-50%);display:flex;border:1px solid #bdd3dc;border-radius:5px;overflow:hidden;box-shadow:0 2px 6px #0007}
+#plan .panel button{border-radius:0;border:none;font:bold 12px Arial;padding:0;min-width:26px;height:24px;background:#203949;color:white}
+#plan .panel button+button{border-left:1px solid #58646b}
+#plan .panel button.on{background:#ffda87;color:#422c09}
+#plan .panel button:hover,#plan .panel button.current{box-shadow:inset 0 0 0 2px #00d5cd}
+#plan .remote{border-style:dashed}
+#stat{color:#ffda87;font-weight:bold;margin-left:auto}
+dialog{background:#f7f6ee;color:#19313a;border:0;max-width:min(660px,94vw);border-radius:14px;padding:28px;line-height:1.8}
+dialog button,dialog a{background:none;border:none;color:#1a635c;text-decoration:underline;padding:2px}
+@media(max-width:1000px){main{height:auto;display:block}#plan{height:68vh;flex:none}#list{max-height:55vh}article{padding:8px}header{gap:5px}h1{font-size:17px}button,select,a{padding:6px;font-size:12px}#plan .panel button{font-size:11px;min-width:22px}#stat{margin:0}}
+</style>
+<body data-points="1"><div hidden><div id="tags"></div><section></section><footer></footer><button id="street"></button></div>
+<header><h1>共和庭院　智能灯控</h1><a href="points.html">开关插座</a><a href="finish.html?night#main" id="interior">室内灯光 ↗</a><button id="explain">预留说明</button><a href="智能开关预留表.csv" download>下载预留表</a></header>
+<main><article><div class="tools"><select id="space" aria-label="选择房间"><option value="">全院总览</option></select><button id="allOn" class="gold">全亮</button><button id="allOff">全关</button><button id="evening">夜起</button><label><input id="marks" type="checkbox" checked>开关编号</label><strong id="stat"></strong></div>
+<div id="plan"><canvas id="shade"></canvas></div>
+<footer>↑ 北　·　按「编号-键位」切换灯光　·　实框主控 / 虚框无线副控　·　青色虚线表示控制关系，非布线路径。<br>路数按独立负载输出统计，非配电回路数或穿管线数。亮度与灯位为方案示意。</footer>
+</article><aside><div id="info"></div><div id="list"></div></aside></main>
+<dialog id="how"><b>按键、负载与智能双控</b>
+<p>每个 L 编号对应一个独立控制组，同组灯具一起开关。L17 是排风机，单独操作，全亮不启动它。27、28 是带本座开关的插座，不计入灯控。</p>
+<p>主控按零火型预留常火 L 和同一照明回路的零线 N。副控暂按电池无线面板，零路负载输出。两端绑定同一灯组。若选有线副控、两端都用零火智能面板，或先安装机械双控，需在封槽前按产品要求重新确认供电和联络线。双控两端建议预留底盒及可维护的备用管路。</p>
+<p>组合点的五孔插座另用插座回路的 L、N、PE，不能给灯控借零。先确认双控兼容性、网关、断网行为、灯具驱动和排风机负载。室外及湿区需核防护、结构和安装条件。电工核定箱内分路、保护、线径、管路及接线后再施工。</p>
+<p>参考产品形态　<a href="https://www.aqara.com/en/product/smart-wall-switch-h1-eu-with-neutral/">零火墙壁主控</a>　<a href="https://www.aqara.com/eu/product/wireless-remote-switch-h1">电池无线副控</a>　<a href="https://gf.cabr-fire.com/article-70107.htm">住宅电气要求</a></p><button onclick="this.parentNode.close()">关闭</button></dialog>
+<script src="vendor/three.min.js"></script><script src="model.js"></script><script src="points-data.js"></script><script src="lights-data.js"></script><script src="lights.js"></script></body></html>

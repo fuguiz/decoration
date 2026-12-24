@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>共和庭院 · 排水走向与现场复测</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f3ed;color:#213c39;font:14px/1.6 'Microsoft YaHei',sans-serif;margin:0 auto;max-width:1660px;padding:16px 2%}
+header,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}h1{font-size:21px;margin:0 auto 0 0}h2{font-size:16px;margin:8px 0}a{color:#256460}button,select,input{font:inherit;color:inherit;padding:6px 10px;background:white;border:1px solid #c9d4cb;border-radius:6px}button,select{cursor:pointer}.on{background:#245c52;color:white}
+nav{margin:12px 0}main{display:grid;grid-template-columns:minmax(0,1fr) 398px;gap:15px;align-items:start}
+section,aside{background:#fffefa;border:1px solid #deddd3;border-radius:10px;overflow:hidden}
+aside{padding:12px 16px}svg{width:100%;display:block;max-height:calc(100vh - 170px);min-height:435px}svg text{font-family:'Microsoft YaHei',sans-serif}
+p{margin:6px 0}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;text-align:left;border-bottom:1px solid #deded6}th{background:#edeee7}#segments tr{cursor:pointer}tr.selected{background:#f8ead8}
+.warn{background:#f7ead5;color:#7a481b;padding:10px;border-radius:6px}#detail{background:#edf4ef;padding:10px;min-height:90px;margin:9px 0}
+input{width:78px}small{color:#596f6c}.flow{stroke-dasharray:3 16;animation:run 1.2s linear infinite}@keyframes run{to{stroke-dashoffset:-38}}.paused .flow{animation-play-state:paused}
+#sheet{margin-top:15px;padding:16px}#sheet td{height:34px}summary{cursor:pointer}#out{font-weight:bold}
+@media(max-width:960px){main{display:block}aside{margin-top:12px}section{overflow:auto}svg{min-width:790px}}
+@page{size:A3 landscape;margin:11mm}
+@media print{body{padding:0;background:white}nav,header a,header button,.noPrint{display:none}svg{max-height:230mm}main{grid-template-columns:1fr 104mm;margin-top:8mm}.flow{display:none}#sheet{break-before:page}*{print-color-adjust:exact}#sheet td{height:16mm}}
+</style>
+<header><h1>共和庭院　排水走向与现场复测</h1><a href="index.html">三维布局</a><a href="finish.html#basin">洗漱台</a><a href="bath.html#waste">卫生间支管</a><a href="points.html#57">水电点位</a><button onclick="window.print()">打印当前图层及复测单</button></header>
+<nav><button class="on" data-mode="both">总图</button><button data-mode="sewer">生活污水</button><button data-mode="rain">雨水</button>
+<label>门外井后 <select id="side"><option value="1">向东示意</option><option value="-1">向西示意</option></select></label><button id="pause">暂停流动</button><a href="#sheet">现场复测单 ↓</a></nav>
+<main><section><svg id="map" viewBox="0 0 1060 842" xmlns="http://www.w3.org/2000/svg"></svg></section>
+<aside><div class="warn"><b>方案交底 · 不可直接放线开挖</b><br>先核公共污水接入口与管底标高，再倒推门外独立井和院内各支管。图示井位、转向均待确认。</div>
+<h2>按水流方向查管段</h2>
+<table><thead><tr><th>编号</th><th>起点 → 终点</th><th>平面约长</th></tr></thead><tbody id="segments"></tbody></table>
+<div id="detail"></div>
+<div class="noPrint">试算单段落差　坡度 <input id="slope" type="number" min="0" step="any" placeholder="待定"> ‰
+<p id="out"></p><small>输入设计确认值。落差 mm ＝ 平面长度 m × 坡度 ‰。不含井内跌差、立管和接头，动画仅表示流向。</small></div>
+<h2>东廊南端接口</h2><p>面向柜子，左侧为扫地机，右侧为台盆。基站排水、补水及充电分别预留，插座 57 置于独立干格。盆下冷热水、排水与检修位避开抽屉。</p>
+</aside></main>
+<section id="sheet"><h2>现场复测记录　｜　项目负责人 __________　复测日期 __________　统一高程基准 __________</h2>
+<p>图以主院西北外墙角为平面参考，向东、向南为正。标高用同一基准，记录管内底。复核地暖、基础、门柱、现有管线和道路边界后再定线。</p>
+<table><thead><tr><th>对象</th><th>建议核对内容</th><th>实测位置</th><th>地面标高</th><th>管底标高</th><th>管径 / 坡度</th><th>签认</th></tr></thead><tbody id="survey"></tbody></table>
+<p>基站型号 __________　允许排水高度及距离 __________　清扫口位置 __________　通气与防臭做法 __________</p>
+<p>排水接入单位 __________　井盖荷载与防冻处理 __________　地下管线交叉复核 __________　隐蔽前试验与影像记录 __________</p>
+<p>施工图另行确认管径、坡度、埋深、管材、接口、防回流、通气、水封、防冻和井盖等级。公共接入、门外占地及道路开挖先与管理单位确认。雨水去向未确定，不接图中的污水井。</p>
+<small>核对依据　<a href="https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2021/art_17339_762458.html">GB 55020-2021 建筑给水排水与节水通用规范</a>　<a href="https://xzfg.moj.gov.cn/front/law/detail?LawID=1826">城镇排水与污水处理条例</a>　当地接入条件须现场核实。</small></section>
+<script src="drain.js"></script></html>

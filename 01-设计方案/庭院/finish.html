@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>共和庭院 · 硬装初稿</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f6ef;color:#302f28;font:14px "Microsoft YaHei",sans-serif;overflow:hidden}
+canvas{position:absolute;top:72px;display:block;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+header,footer{position:absolute;left:0;width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 3vw;gap:16px}
+header{top:0;height:72px}footer{bottom:0;height:82px}header strong{font-size:20px;letter-spacing:2px}small{color:#816044;font-size:12px;letter-spacing:1px}
+#rooms{display:flex;gap:5px;overflow:auto}button,a{white-space:nowrap;color:inherit;font:inherit;text-decoration:none;cursor:pointer}button{background:none;border:none;border-radius:6px;padding:10px 9px}button:hover{background:#eee7dc}button.on{background:#364b43;color:white}
+#notes{line-height:1.8}#notes b{font-size:16px;margin-right:18px}#tips{font-size:12px;color:#786f62}#swatches{display:flex;gap:18px}i{display:inline-block;width:18px;height:18px;vertical-align:middle;margin-right:6px;border:1px solid #0002;border-radius:50%}
+@media(max-width:1220px){#swatches{display:none}header strong{font-size:16px}header small{display:none}header{height:112px;flex-wrap:wrap;gap:0}#rooms{order:3;width:100%}canvas{top:112px}footer{height:112px;font-size:12px}button{padding:8px 11px}#tips{font-size:11px}}
+#controls{position:absolute;bottom:93px;left:50%;transform:translateX(-50%);max-width:97%;display:flex;overflow:auto;gap:4px;background:#142a30e8;padding:5px;border-radius:10px;color:white;align-items:center}
+#controls button,#controls a{font-size:12px;padding:7px 9px}
+#controls button.on{background:#ffdd9e;color:#402c14}
+#controls button:hover{color:#172f36}
+@media(max-width:1220px){#controls{bottom:119px}}
+</style>
+<body data-finish="1"><section hidden></section><div id="tags" hidden></div>
+<header><div><strong>共和庭院</strong>　<small>家具布局 02</small></div><div id="rooms"></div><div style="white-space:nowrap"><button id="street">临街高窗</button><button id="light">看夜景</button> <a href="points.html">开关插座</a>　<a data-layout href="index.html">返回布局 ↗</a></div></header>
+<footer></footer>
+<script src="vendor/three.min.js"></script><script src="model.js"></script><div id="controls"></div><script src="points-data.js"></script><script src="lights-data.js"></script><script src="finish.js"></script>
+</body></html>

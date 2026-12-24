@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>共和庭院 · 开关插座定位</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#253934;font:14px/1.55 "Microsoft YaHei",sans-serif}
+button,select,a{cursor:pointer;font:inherit;color:inherit}button,select{border:1px solid #d3dad3;background:white;padding:7px 11px;border-radius:7px}button:hover,select:hover{border-color:#33766d}
+a{color:#286257}header,.tools,.key,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding:14px 2vw;background:#fffefa;border-bottom:1px solid #dddcd4}h1{font-size:20px;margin:0 auto 0 0}small{font-size:12px;color:#637671}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:calc(100dvh - 72px);min-height:590px}
+article{display:flex;flex-direction:column;min-width:0;padding:14px 16px;gap:10px}
+.tools{gap:6px}.key{font-size:12px;gap:15px}.key b{margin-right:4px}#map{position:relative;overflow:hidden;flex:1;border:1px solid #d8dbd0;background:#eeeee9;border-radius:10px;min-height:350px}
+canvas,svg{position:absolute;inset:0}svg{width:100%;height:100%;pointer-events:none}#map button{position:absolute;transform:translate(-50%,-50%);border:1.5px solid white;font:bold 12px/1.1 Arial,sans-serif;box-shadow:0 1px 4px #0003;background:var(--c);color:white;padding:0;border-radius:6px;white-space:nowrap}
+#map button.on{outline:3px solid #152e2b;z-index:2}#map button:hover{outline:3px solid #e6b653;z-index:3}
+#map .name{position:absolute;transform:translate(-50%,-50%);font-size:12px;color:#43534d;background:#fffdf1cf;border-radius:3px;padding:1px 5px;white-space:nowrap;pointer-events:none}
+aside{background:white;border-left:1px solid #d5ded7;display:flex;min-height:0;flex-direction:column}
+#detail{padding:15px 18px;background:#1d4641;color:white}#detail h2{font-size:17px;margin:0 0 6px}#detail small{color:#c9e3dc}#detail p{margin:5px 0}#detail em{font-style:normal;color:#ffdfac;font-size:13px}#detail button{background:#ffffff15;padding:2px 8px;color:white;font-size:12px;margin-right:4px}
+#rows{overflow:auto;flex:1}#rows button{border:none;border-bottom:1px solid #eee;border-radius:0;display:grid;grid-template-columns:36px 1fr auto;text-align:left;gap:8px;width:100%;padding:11px 14px;align-items:center}
+#rows button.on,#rows button:hover{background:#eef4ef}#rows strong{font-size:12px;text-align:center;background:var(--c);border-radius:5px;color:white;padding:4px}#rows small{display:block}#rows b{font-size:13px}#count{padding:7px 14px;background:#f2f2ed}
+.note{font-size:12px;color:#596962}.primary{color:white;background:#23594d}dialog{max-width:min(630px,94vw);border:0;border-radius:12px;padding:24px}dialog::backdrop{background:#14292780}dialog p{line-height:1.8}
+#paper{display:none}
+@media(max-width:960px){main{grid-template-columns:1fr;height:auto}article{padding:9px}#map{height:64vh;flex:none}#rows{max-height:50vh}header{gap:6px}h1{font-size:17px}.tools button,.tools select,header button{padding:6px}header small{display:none}}
+@media print{header,main,dialog{display:none!important}#paper{display:block}body{background:white;color:black;font-size:10pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:5px}tr{break-inside:avoid}}
+</style>
+<body data-points="1"><div hidden><div id="tags"></div><section></section><footer></footer><button id="street"></button></div>
+<header><h1>共和庭院　开关与插座 <small>布点草案 01</small></h1><a href="lights.html">智能灯控 ↗</a><a href="index.html">返回布局</a><button id="help">标注说明</button><button id="print">打印清单</button><button id="export" class="primary">导出 CSV</button></header>
+<main><article>
+<div class="tools"><select id="zone" aria-label="房间"><option value="">全院总览</option></select><select id="filter" aria-label="类别"><option value="">所有点位</option><option value="开">照明开关</option><option value="插">普通插座</option><option value="组">开关带插座</option><option value="专">专用及防溅</option><option value="核">待核点位</option></select><button id="focus">放大本房间</button><button id="all">全院</button><label><input type="checkbox" id="heights" checked>高度</label></div>
+<div class="key" id="key"></div><div id="map"></div>
+<div class="note">↑ 北　·　圆点为建议墙位，色签为编号和中心高度（mm）。点编号查看用途与双控配对。窄屏请选房间查看高度。<br>尺寸以各处完成地面为基准。湿区、户外和设备位先复核，未经确认不可按图开槽。</div>
+</article><aside><div id="detail"></div><div id="count"></div><div id="rows"></div></aside></main>
+<dialog id="readme"><b>怎样看这张图</b>
+<p>每个编号代表一处安装组合，可能有多块面板。按房间放大后可读出类型和高度。带 * 的点位需要进一步确认。图上小圆点落在目标墙面，编号避让后通过直线指向圆点。</p>
+<p>一开、双开、三开是按键数。单控在一处控制，双控在两处控制同一灯组，混控表示同一面板分键采用不同控制方式。组合位的五孔独立供电。带开关五孔的开关只控制该插座。</p>
+<p>所有高度均为方案建议，单位毫米，量至面板中心。水平坐标基于模型主院西北外墙角，向东为正，向南为正。户型尺寸尚未实测，需复核门套、窗框、柜体、床围和设备尺寸。</p>
+<p>按安全型插座选型。厨房、空调、大功率设备、普通插座和照明需分回路考虑。卫生间淋浴边界、等电位、防溅和室外防护、接地及漏电保护由电气专业人员复核。厨房兼床区的燃料、排烟和分隔未定。图中不含供暖动力、入户配电、弱电或接线设计。</p>
+<p>参照 <a href="https://www.mohurd.gov.cn/gongkai/zc/wjk/art/2025/art_66adac27fa2144bb86f98fe4c297efd6.html">《住宅项目规范》GB 55038-2025</a> 的 <a href="https://gf.cabr-fire.com/article-70107.htm">7.4 电气</a>。本图供讨论，具体适用要求由当地专业人员确认。</p><button onclick="this.parentNode.close()">关闭</button></dialog>
+<div id="paper"></div>
+<script src="vendor/three.min.js"></script><script src="model.js"></script><script src="points-data.js"></script><script src="lights-data.js"></script><script src="points.js"></script></body></html>
