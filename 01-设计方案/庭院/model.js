@@ -244,7 +244,80 @@ const northFront=[[.48,1.72],leftWindow,fixedWindow,entry,rightWindow]
 const westOpenings=[[westCenter-2.2,westCenter-.3,1],[westCenter+.3,westCenter+1.8]]
 const northRooms=[...westOpenings,westGlass,entry,eastGlass,
  ...westOpenings.slice().reverse().map(([a,b,g])=>[2*axis-b,2*axis-a,g])]
+// 主院南门，门中线与出户检查井同轴。局部 +Z 朝街，两扇绕各自门轴向院内开启。
+const gateLeaves=[]
+const gateRing=new T.TorusGeometry(.091,.013,12,56)
+const gateBoss=new T.CylinderGeometry(1,1,1,48)
+const gateCenter=12.85
+function swingGate(open){
+ for(const [leaf,side] of gateLeaves)leaf.rotation.y=open?side*Math.PI/2:0
+}
+function mainGate(){
+ const tall=H>1.2,iron='#292e30',bronze='#b78346',granite='#595c5b',stone='#c3b9a8'
+ gateLeaves.length=0
+ for(const side of [1,-1]){
+  const hinge=gateCenter-side*.982,cx=gateCenter-side*1.19
+  box(cx-.19,13.57,.38,.43,tall?2.69:H,0,stone)
+  box(cx-.20,13.55,.40,.46,.29,0,granite)
+  box(cx-.20,13.54,.40,.47,.035,.29,iron)
+  box(cx-.194,13.55,.388,.455,.018,.325,bronze)
+  if(tall){
+   for(const y of [.72,1.12,2.18,2.53])box(cx-.19,13.997,.38,.006,.006,y,'#89847a')
+   box(cx-.195,13.55,.39,.46,.075,2.57,iron)
+   box(cx-.205,13.54,.41,.47,.026,2.645,bronze)
+   for(const z of [13.51,14.005]){
+    box(cx-.079,z,.158,.065,.72,1.39,iron)
+    for(const y of [1.45,2.02])box(cx-.083,z-.005,.166,.075,.024,y,bronze)
+   }
+  }
+  const pivot=new T.Group(),leaf=new T.Group()
+  pivot.position.set(hinge,0,13.70)
+  leaf.position.z=.085;leaf.scale.x=side
+  pivot.add(leaf);model.add(pivot);gateLeaves.push([pivot,side])
+  function part(x,z,w,d,h,y,c){
+   const o=box(x,z,w,d,h,y,c);leaf.add(o);return o
+  }
+  const height=tall?2.30:H-.045
+  part(0,-.045,.975,.09,height,.045,iron)
+  for(const face of [1,-1]){
+   const panel=(x,w,y,h,d,c)=>part(x,face>0?.045:-.045-d,w,d,h,y,c)
+   for(let j=0;j<8;j++)panel(.068+j*.1055,.101,.186,height-.225,.015,['#78432c','#824931','#73402a','#854c32'][j%4]).name='walnutGate'
+   for(const x of [.042,.918])panel(x,.012,.144,height-.14,.023,bronze)
+   panel(.041,.89,.144,.012,.026,bronze)
+   if(!tall)continue
+   panel(.041,.89,2.29,.012,.026,bronze)
+   for(const bottom of [true,false])for(const left of [true,false]){
+    const y=bottom?.217:2.224,dx=left?1:-1,dy=bottom?1:-1
+    const x=left?.091:.885
+    for(const [u,v,w,h] of [[0,0,.18,.012],[0,0,.012,.18],[.059,0,.012,.106],[0,.094,.071,.012],[.059,.048,.059,.012],[.106,0,.012,.06]]){
+     panel(x+(dx>0?u:-u-w),w,y+(dy>0?v:-v-h),h,.024,bronze)
+    }
+   }
+   for(const [radius,depth,z,c] of [[.136,.022,.073,iron],[.116,.023,.093,bronze],[.098,.023,.105,'#78512d'],[.045,.046,.126,bronze]]){
+    const boss=part(0,0,1,1,1,0,c)
+    boss.geometry=gateBoss;boss.rotation.x=Math.PI/2;boss.scale.set(radius,depth,radius)
+    boss.position.set(.762,1.28,face*z)
+   }
+   const ring=new T.Mesh(gateRing,mats[bronze])
+   ring.position.set(.762,1.199,face*.15);leaf.add(ring)
+  }
+ }
+ swingGate(doorsOpen)
+ if(!tall)return
+ // 横向叠檐、木色檐底及门楣格栅
+ const band=(w,z,d,y,h,c)=>box(gateCenter-w/2,z,w,d,h,y,c)
+ band(2.1,13.61,.34,2.36,.33,iron)
+ for(let j=-14;j<=14;j++)box(gateCenter+j*.064-.014,13.95,.028,.036,.2,2.425,'#815437')
+ for(const y of [2.394,2.633])band(2.01,13.948,.043,y,.017,bronze)
+ band(2.83,13.34,.65,2.69,.095,'#53392c')
+ band(2.93,13.25,.75,2.785,.092,iron)
+ band(3.01,13.19,.81,2.877,.025,bronze)
+ band(3.08,13.12,.88,2.902,.12,iron)
+ band(3.0,13.16,.81,3.022,.035,granite)
+ for(const [x,w] of [[2.25,9.20],[14.25,.15]])box(x,13.77,w,.26,.055,1.9,granite)
+}
 function doors(){
+ mainGate()
  addDoor(false,13.9,-3.5,-.5)
 
  if(west)addDoor(true,.1,7.65,8.65,true,-1)

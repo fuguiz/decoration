@@ -154,7 +154,18 @@ strip(17.43,8.75,.03,1.07,.024,1.705)
 strip(16.11,11.35,1.6,.035,.024,1.705)
 for(const [x,z,w] of [[.2,3.71,17.6],[14.51,5.82,3.28],[.21,10,1.93]])box(x,z,w,.03,.045,2.88,oak)
 circuit='L19'
-for(const x of [11.55,14.1])strip(x-.07,13.76,.14,.055,.23,1.48)
+for(const x of [11.66,14.04])for(const z of [13.496,14.068])strip(x-.046,z,.092,.018,.50,1.495)
+strip(11.84,13.962,2.02,.026,.022,2.686)
+// 街面示意，保留原 J1 检查井的可达范围
+paving(0,14,18,4.8,1.2,.6,-.026,['#b9b4a9','#c2bdb4','#b7b3ac'])
+const manhole=new T.CylinderGeometry(1,1,1,48)
+for(const [radius,y,c] of [[.34,-.014,'#434d4a'],[.307,-.009,'#777e78'],[.277,-.004,'#59645e']]){
+ const disc=box(0,0,1,1,1,0,c);disc.geometry=manhole;disc.scale.set(radius,.006,radius);disc.position.set(12.85,y,14.94)
+}
+for(let i=-4;i<=4;i++){
+ const w=2*Math.sqrt(.068-i*i*.003)
+ box(12.85-w/2,14.94+i*.055,w,.009,.005,0,'#818984')
+}
 for(const cx of posts){
  box(cx-.045,5.342,.09,.07,.32,1.71,charcoal)
  strip(cx-.026,5.414,.052,.01,.22,1.76)
@@ -164,11 +175,12 @@ circuit='L24';strip(15.39,5.4,2.16,.035,.025,2.9)
 // 同一灯组的面板共享一个状态；室内视角用附近灯具近似照亮表面。
 const circuitSets={
  main:[4,5,6,7],westroom:[1,2,3],eastroom:[8,9,10],kitchen:[11,12,13],
- bath:[15,16,17,25,26,27],vanity:[15,16],wc:[26,27,17],shower:[25,17],store:[14],hall:[18,20,21],garage:[],hallwest:[18,21],lounge:[24,18],basin:[23,20],court:[19,18,20,21]
+ bath:[15,16,17,25,26,27],vanity:[15,16],wc:[26,27,17],shower:[25,17],store:[14],hall:[18,20,21],gate:[19],garage:[],hallwest:[18,21],lounge:[24,18],basin:[23,20],court:[19,18,20,21]
 }
 for(const id of ['living','sleep','cabinet'])circuitSets[id]=circuitSets.main
 circuitSets.cook=circuitSets.kitchen
 const params=new URLSearchParams(location.search)
+if(params.has('gateOpen')){doorsOpen=true;swingGate(true)}
 lightPlan.set(true)
 if(params.has('on'))lightPlan.active=new Set(params.get('on').split(',').filter(Boolean))
 function showKeys(groups){
@@ -183,6 +195,12 @@ function showKeys(groups){
   key.setAttribute('aria-pressed',lightPlan.active.has(l.id))
   key.onclick=()=>{lightPlan.flip(l.id);illuminate();render()}
   bar.append(key)
+ }
+ if(shot[1]==='gate'){
+  const btn=document.createElement('button')
+  btn.textContent=doorsOpen?'关院门':'开院门'
+  btn.onclick=()=>{doorsOpen=!doorsOpen;swingGate(doorsOpen);illuminate();render()}
+  bar.append(btn)
  }
 }
 const lamps=Array.from({length:6},()=>{
@@ -206,11 +224,12 @@ function illuminate(){
  const locations=[]
  for(let pass=0;pass<6;pass++)for(const l of enabled){
   let places=l.xy.filter(Boolean)
+  if(l.id==='L19'&&shot[1]==='gate')places=[[11.66,14.34],[14.04,14.34],[12.85,14.15]]
   if(l.id==='L18')places=[2,5,8,11,14,17].map(x=>[x,4.4])
   if(l.id==='L20'||l.id==='L21')places=[[places[0][0],6.6],[places[0][0],8.8]]
   if(places[pass]&&pass<4){
    const [x,z]=places[pass]
-   const y=l.id==='L19'?1.86:l.id==='L07'?1.85:l.id==='L13'?1.53:l.name.includes('阅读')?1.54:2.38
+   const y=l.id==='L19'?(shot[1]==='gate'&&pass===2?2.55:1.86):l.id==='L07'?1.85:l.id==='L13'?1.53:l.name.includes('阅读')?1.54:2.38
    locations.push({x,y,z,linear:l.linear})
   }
  }
@@ -229,6 +248,7 @@ toggle.onclick=()=>{
 }
 const shots=[
  ['院内','court',[8.14,1.58,13.42],[7.6,1.28,5.22],61,'浅灰防滑铺石，双线拼边通向北廊。木色檐底与柱灯呼应。',['#c7c2b8',oak,charcoal]],
+ ['院门','gate',[12.47,1.48,18.33],[12.85,1.48,13.8],48,'南侧主院门 · 2 米门洞，木纹双扇向内开启。门柱灯、门楣灯联动院灯。',['#292e30','#78432c','#b78346']],
  ['北廊','hall',[2.58,1.54,4.45],[8.8,1.36,4.25],72,'正房窗台高 80 厘米，北廊及东西廊朝院窗台高 50 厘米，均从完成地面量起。',[inside[0],charcoal,oak]],
  ['车库','garage',[-2.1,1.5,13.35],[-2,2.85,7.9],76,'车库屋面 · 三扇固定采光窗，三处独立排气预留。通风与防火分隔待核。',['#637982',charcoal,cream]],
  ['西端高窗','hallwest',[2.96,1.48,4.52],[.2,1.57,4.4],66,'北廊西端 · 高窗宽 90 厘米、高 45 厘米，向车库侧按固定防火窗预留，待核。',[inside[0],charcoal,oak]],
